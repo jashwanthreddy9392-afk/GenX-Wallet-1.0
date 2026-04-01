@@ -1,0 +1,61 @@
+# AlgoKit Installation & Project Report (Windows)
+
+This report documents the current AlgoKit environment, installed dependencies, project contents, and next steps based on the current workspace state.
+
+## ✅ Environment Summary
+- **OS**: Windows
+- **Python**: `3.12.10`
+- **AlgoKit CLI**: `2.10.2`
+- **Project path**: `e:\appp\algo_hello\projects\algo_hello`
+- **Project uses Poetry** with a local virtual environment at `e:\appp\algo_hello\projects\algo_hello\.venv`
+
+## 📦 Installed Packages
+- `python` is available and working in the workspace.
+- `algokit` CLI is installed and accessible.
+- `algokit-utils` and `algorand-python` are declared in `pyproject.toml`.
+- `flask` and `flask-cors` are available for the backend.
+
+## 🧩 Current Project Contents
+### Smart contracts
+- `smart_contracts/hello_world/contract.py`
+- `smart_contracts/hello_world/deploy_config.py`
+- `smart_contracts/savings_app/contract.py` (new contract file created for the savings milestone app)
+- `smart_contracts/savings_app/deploy_config.py` (deploy helper created)
+
+### Backend
+- `backend/app.py` implements a Flask-based mock savings API with user registration, deposit handling, transactions, and admin approval.
+
+## 🔧 Build / Runtime Status
+- `algokit project run build` was attempted.
+- `hello_world` contract built successfully.
+- `savings_app` contract now builds successfully after fixing the Algorand Python dependency and removing the conflicting PyPI `algopy` package.
+
+## ⚠️ Current Issues
+1. `algokit localnet status` reports that Docker is not running.
+   - LocalNet cannot start until Docker Desktop / container engine is started.
+2. The backend at `backend/app.py` still stores user data in `database.json`.
+   - The new savings smart contract stores deposits and milestones on-chain, but the Flask backend is not yet integrated with that contract.
+
+## 🚀 Recommended Next Steps
+1. Open PowerShell in `e:\appp\algo_hello\projects\algo_hello`
+2. Confirm the local virtual environment is active:
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+3. Rebuild both smart contracts to verify the artifacts:
+   ```powershell
+   .\.venv\Scripts\python -m smart_contracts build hello_world
+   .\.venv\Scripts\python -m smart_contracts build savings_app
+   ```
+4. Start Docker Desktop and confirm LocalNet status:
+   ```powershell
+   algokit localnet status
+   ```
+5. Deploy to LocalNet after build succeeds:
+   ```powershell
+   algokit project deploy localnet
+   ```
+
+## 💡 Notes
+- The current project uses a starter Hello World contract from AlgoKit and a new `savings_app` contract intended for deposit tracking and milestones.
+- Once `algopy` is installed and Docker is running, the build should be re-run to validate the smart contract.

@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GENX Vault — Premium Digital Experience</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050510;
+            --bg-mid: #0a0a1a;
+            --surface: rgba(255, 255, 255, 0.03);
+            --surface-hover: rgba(255, 255, 255, 0.06);
+            --glass: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shine: rgba(255, 255, 255, 0.12);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --text-dim: rgba(255, 255, 255, 0.3);
+            --accent: #00f0ff;
+            --accent-alt: #ff00aa;
+            --accent-green: #00ff88;
+            --accent-gold: #ffd700;
+            --glow-cyan: rgba(0, 240, 255, 0.4);
+            --glow-pink: rgba(255, 0, 170, 0.4);
+            --glow-green: rgba(0, 255, 136, 0.4);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --radius-2xl: 48px;
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-spring: 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ═══════════════════════════════════════════
+       LIVING BACKGROUND SYSTEM
+    ═══════════════════════════════════════════ */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .ambient-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(188, 19, 254, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(0, 102, 255, 0.1) 0%, transparent 70%);
+        }
+
+        @keyframes meshShift {
+            0% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1.1) rotate(5deg);
+                opacity: 1;
+            }
+        }
+
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* ═══════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            background: rgba(5, 5, 16, 0.6);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: none;
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px var(--glow-cyan);
+            }
+
+            50% {
+                box-shadow: 0 4px 30px var(--glow-cyan), 0 0 60px var(--glow-pink);
+            }
+        }
+
+        .nav-logo-text {
+            background: linear-gradient(90deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--glass), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover::before {
+            opacity: 1;
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+            background: var(--glass);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-spring);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+        }
+
+        .nav-btn-outline:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            color: var(--bg-deep);
+        }
+
+        .nav-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: none;
+        }
+
+        .nav-btn-primary::after {
+            display: none;
+        }
+
+        @keyframes btnShine {
+
+            0%,
+            100% {
+                left: -100%;
+            }
+
+            50% {
+                left: 100%;
+            }
+        }
+
+        /* ═══════════════════════════════════════════
+       MAIN CONTAINER
+    ═══════════════════════════════════════════ */
+        .main {
+            padding: 120px 40px 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════
+       GLASS CARD SYSTEM
+    ═══════════════════════════════════════════ */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-smooth);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-shine), transparent);
+        }
+
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+            pointer-events: none;
+        }
+
+        .glass-card:hover::after {
+            opacity: 1;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-glow {
+            display: none;
+        }
+
+        .glass-card:hover .card-glow {
+            opacity: 0;
+        }
+
+        /* ═══════════════════════════════════════════
+       HERO WALLET SECTION
+    ═══════════════════════════════════════════ */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        .wallet-main {
+            grid-column: 1 / -1;
+        }
+
+        .wallet-card {
+            padding: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 200px;
+        }
+
+        .wallet-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .wallet-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .wallet-balance {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1;
+            position: relative;
+            display: inline-block;
+        }
+
+        .wallet-balance-inner {
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 50%, var(--accent-alt) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .wallet-balance-shimmer {
+            display: none;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .wallet-change {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .wallet-change-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .wallet-change-period {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .wallet-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .wallet-btn {
+            padding: 16px 32px;
+            border-radius: var(--radius-xl);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-spring);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wallet-btn-deposit {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: var(--bg-deep);
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .wallet-btn-deposit:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 40px rgba(0, 255, 136, 0.4);
+        }
+
+        .wallet-btn-withdraw {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+        }
+
+        .wallet-btn-withdraw:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--glow-cyan);
+            transform: translateY(-4px);
+        }
+
+        .wallet-btn-icon {
+            font-size: 20px;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: rippleEffect 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes rippleEffect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ═══════════════════════════════════════════
+       STATS GRID
+    ═══════════════════════════════════════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            transition: all var(--transition-spring);
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-icon-cyan {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.05));
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .stat-icon-pink {
+            background: linear-gradient(135deg, rgba(255, 0, 170, 0.2), rgba(255, 0, 170, 0.05));
+            box-shadow: 0 4px 20px rgba(255, 0, 170, 0.2);
+        }
+
+        .stat-icon-green {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.05));
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .stat-icon-gold {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            transition: all var(--transition-smooth);
+        }
+
+        .stat-card:hover .stat-value {
+            transform: scale(1.05);
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ═══════════════════════════════════════════
+       CHART SECTION
+    ═══════════════════════════════════════════ */
+        .chart-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        .chart-main {
+            padding: 32px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .chart-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            padding: 4px;
+            border-radius: var(--radius-lg);
+        }
+
+        .chart-tab {
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+        }
+
+        .chart-tab:hover {
+            color: var(--text);
+        }
+
+        .chart-tab.active {
+            background: var(--glass);
+            color: var(--accent);
+            box-shadow: 0 2px 10px rgba(0, 240, 255, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: url(#lineGradient);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 10px var(--glow-cyan));
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease-out forwards;
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .chart-area {
+            fill: url(#areaGradient);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .chart-dot {
+            fill: var(--accent);
+            filter: drop-shadow(0 0 6px var(--glow-cyan));
+            opacity: 0;
+            transition: all var(--transition-smooth);
+        }
+
+        .chart-container:hover .chart-dot {
+            opacity: 1;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            z-index: 10;
+        }
+
+        .chart-tooltip.visible {
+            opacity: 1;
+        }
+
+        /* ═══════════════════════════════════════════
+       GOALS SECTION
+    ═══════════════════════════════════════════ */
+        .goals-card {
+            padding: 32px;
+        }
+
+        .goals-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--glass-border);
+            transition: all var(--transition-smooth);
+        }
+
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+
+        .goal-item:hover {
+            padding-left: 8px;
+        }
+
+        .goal-progress-ring {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+        }
+
+        .goal-progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .goal-ring-bg {
+            fill: none;
+            stroke: var(--surface);
+            stroke-width: 4;
+        }
+
+        .goal-ring-progress {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 157;
+            stroke-dashoffset: 157;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: drop-shadow(0 0 6px var(--glow-cyan));
+        }
+
+        .goal-ring-progress.animated {
+            stroke-dashoffset: var(--progress);
+        }
+
+        .goal-percent {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .goal-info {
+            flex: 1;
+        }
+
+        .goal-name {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .goal-amount {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .goal-status {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+        }
+
+        .goal-status-on-track {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+        }
+
+        .goal-status-ahead {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--accent);
+        }
+
+        /* ═══════════════════════════════════════════
+       MINI GAMES SECTION
+    ═══════════════════════════════════════════ */
+        .games-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title-icon {
+            font-size: 28px;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .section-action {
+            font-size: 14px;
+            color: var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all var(--transition-smooth);
+        }
+
+        .section-action:hover {
+            gap: 10px;
+        }
+
+        /* Games Section */
+        .game-console {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3));
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                inset 0 0 50px rgba(0, 240, 255, 0.1),
+                0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            max-width: 500px;
+            margin: 2rem auto;
+        }
+
+        .game-cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.4s var(--transition-bounce);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-cell i {
+            font-size: 2.5rem;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+
+        .game-cell span {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .game-cell:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--accent);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .game-cell:hover i {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .game-cell::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: 0.5s;
+        }
+
+        .game-cell:hover::after {
+            left: 100%;
+        }
+
+        .bet-overlay {
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .game-view {
+            display: none;
+            width: 100%;
+        }
+
+        .game-view.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px; left: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            color: var(--accent);
+        }
+
+        .game-cell.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.2);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(0, 240, 255, 0.6), inset 0 0 30px rgba(0, 240, 255, 0.3);
+            }
+        }
+
+        .cyber-btn {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(255, 0, 170, 0.1));
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--accent);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .cyber-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cyber-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .cyber-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ═══════════════════════════════════════════
+       TRANSACTIONS
+    ═══════════════════════════════════════════ */
+        .transactions-section {
+            margin-bottom: 40px;
+        }
+
+        .transactions-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .transactions-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transactions-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transactions-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .transactions-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .transactions-list::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 3px;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: all var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .tx-item:last-child {
+            border-bottom: none;
+        }
+
+        .tx-item:hover {
+            background: var(--surface);
+        }
+
+        .tx-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            transition: all var(--transition-spring);
+        }
+
+        .tx-item:hover .tx-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .tx-icon-deposit {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+        }
+
+        .tx-icon-withdraw {
+            background: linear-gradient(135deg, rgba(255, 0, 170, 0.15), rgba(0, 0, 0, 0.05));
+        }
+
+        .tx-icon-reward {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
+        }
+
+        .tx-icon-swap {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(0, 240, 255, 0.05));
+        }
+
+        .tx-icon-bet {
+            background: linear-gradient(135deg, rgba(160, 32, 240, 0.15), rgba(160, 32, 240, 0.05));
+        }
+
+        .tx-info {
+            flex: 1;
+        }
+
+        .tx-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .tx-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tx-status {
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .tx-status-completed {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+        }
+
+        .tx-status-pending {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--accent-gold);
+        }
+
+        .tx-amount {
+            text-align: right;
+        }
+
+        .tx-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .tx-value-positive {
+            color: var(--accent-green);
+        }
+
+        .tx-value-negative {
+            color: var(--accent-alt);
+        }
+
+        .tx-usd {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        /* ═══════════════════════════════════════════
+       ACHIEVEMENTS
+    ═══════════════════════════════════════════ */
+        .achievements-section {
+            margin-bottom: 40px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .achievement-card {
+            padding: 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .achievement-badge {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            transition: all var(--transition-spring);
+        }
+
+        .achievement-card:hover .achievement-badge {
+            transform: scale(1.15) rotate(10deg);
+        }
+
+        .achievement-badge::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .achievement-badge-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .achievement-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .achievement-locked {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        .achievement-new {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            background: var(--accent);
+            color: var(--bg-deep);
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            animation: newBadgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes newBadgePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px var(--glow-cyan);
+            }
+
+            50% {
+                box-shadow: 0 0 20px var(--glow-cyan), 0 0 30px var(--glow-pink);
+            }
+        }
+
+        /* ═══════════════════════════════════════════
+       FLOATING ELEMENTS
+    ═══════════════════════════════════════════ */
+        .float-element {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .cursor-glow {
+            display: none;
+        }
+
+        /* ═══════════════════════════════════════════
+       RESPONSIVE DESIGN
+    ═══════════════════════════════════════════ */
+        @media (max-width: 1200px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-section {
+                grid-template-columns: 1fr;
+            }
+
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .nav {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .main {
+                padding: 100px 24px 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .wallet-balance {
+                font-size: 48px;
+            }
+
+            .wallet-card {
+                flex-direction: column;
+                gap: 24px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav-actions {
+                gap: 8px;
+            }
+
+            .nav-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .wallet-balance {
+                font-size: 36px;
+            }
+
+            .wallet-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .wallet-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ═══════════════════════════════════════════
+       SCROLL REVEAL ANIMATIONS
+    ═══════════════════════════════════════════ */
+        .reveal {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+        }
+
+        .reveal-delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-delay-3 {
+            transition-delay: 0.3s;
+        }
+
+        .reveal-delay-4 {
+            transition-delay: 0.4s;
+        }
+
+        .reveal-delay-5 {
+            transition-delay: 0.5s;
+        }
+
+        /* ═══════════════════════════════════════════
+       VIBEKIT AI ASSISTANT (Premium Chat)
+    ═══════════════════════════════════════════ */
+        .vibe-trigger {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            z-index: 5000;
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+            transition: all var(--transition-spring);
+        }
+
+        .vibe-trigger:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .vibe-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 360px;
+            height: 480px;
+            background: var(--glass);
+            backdrop-filter: blur(40px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            z-index: 4999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .vibe-window.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .vibe-header {
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .vibe-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .vibe-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .vibe-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .vibe-msg-bot {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.05);
+            border-bottom-left-radius: 4px;
+        }
+
+        .vibe-msg-user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: #000;
+            font-weight: 500;
+            border-bottom-right-radius: 4px;
+        }
+
+        .vibe-input-area {
+            padding: 20px;
+            padding-top: 5px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .vibe-input {
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .vibe-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* ═══════════════════════════════════════════
+       LOADING ANIMATION
+    ═══════════════════════════════════════════ */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 24px;
+            animation: loaderPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 40px var(--glow-cyan), 0 0 80px var(--glow-pink);
+        }
+
+        @keyframes loaderPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .loader-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--text), var(--accent), var(--text));
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: loaderText 2s linear infinite;
+        }
+
+        @keyframes loaderText {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 3px;
+            background: var(--surface);
+            border-radius: 2px;
+            margin: 16px auto 0;
+            overflow: hidden;
+        }
+
+        .loader-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-alt));
+            border-radius: 2px;
+            animation: loaderBar 2s ease-in-out forwards;
+        }
+
+        @keyframes loaderBar {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Auth Overlay */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--bg-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-in-out;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .auth-header {
+            text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--surface);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+        }
+
+        .auth-tab.active {
+            color: var(--accent);
+            background: var(--glass);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .auth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .auth-input-group label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all var(--transition-smooth);
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            background: var(--surface-hover);
+        }
+
+        .auth-message {
+            color: var(--accent-alt);
+            font-size: 13px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        /* Hide main app initially */
+        #app-container {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-content">
+            <div class="loader-logo">V</div>
+            <div class="loader-text">GENX VAULT</div>
+            <div class="loader-bar">
+                <div class="loader-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Living Background -->
+    <div class="ambient-mesh"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="grain-overlay"></div>
+
+    <!-- Cursor Glow -->
+    <div class="cursor-glow float-element" id="cursorGlow"></div>
+
+    <!-- Auth Overlay -->
+    <div class="auth-overlay" id="authOverlay" style="display: none; opacity: 0;">
+        <div class="glass-card auth-card">
+            <div class="auth-header" id="authTitle">ACCESS VAULT</div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</div>
+            </div>
+
+            <div class="auth-input-group">
+                <label>Username</label>
+                <input type="text" class="auth-input" id="authUsername" placeholder="Enter your alias">
+            </div>
+
+            <div class="auth-input-group">
+                <label>Password</label>
+                <input type="password" class="auth-input" id="authPassword" placeholder="Enter your sequence">
+            </div>
+
+            <div class="auth-input-group" id="confirmPasswordGroup" style="display: none;">
+                <label>Confirm Password</label>
+                <input type="password" class="auth-input" id="authConfirmPassword" placeholder="Confirm your sequence">
+            </div>
+
+            <div class="auth-message" id="authMessage"></div>
+
+            <button class="nav-btn nav-btn-primary" id="authSubmitBtn" style="width: 100%; margin-top: 8px;" onclick="handleAuthSubmit(event)">Authenticate</button>
+        </div>
+    </div>
+
+    <!-- Wallet Creation Overlay (KYC) -->
+    <div class="auth-overlay" id="walletOverlay" style="display: none; opacity: 0; z-index: 1500; overflow-y: auto;">
+        <div class="glass-card auth-card">
+            <div class="auth-header" style="font-size: 24px;">IDENTITY REQUIRED</div>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 16px; font-size: 13px;">Complete KYC verification to initialize your secure GENX wallet.</p>
+            
+            <div class="auth-input-group">
+                <label>Full Legal Name</label>
+                <input type="text" class="auth-input" id="kycName" placeholder="Enter your full name">
+            </div>
+
+            <div class="auth-input-group">
+                <label>Email Address</label>
+                <input type="email" class="auth-input" id="kycEmail" placeholder="you@example.com">
+            </div>
+
+            <div class="auth-input-group">
+                <label>Phone Number</label>
+                <input type="tel" class="auth-input" id="kycPhone" placeholder="+91 0000000000">
+            </div>
+
+            <div class="auth-input-group">
+                <label>Aadhaar Number</label>
+                <input type="text" class="auth-input" id="kycAadhaar" placeholder="XXXX XXXX XXXX XXXX" oninput="this.value = this.value.replace(/[^0-9\s]/g, '')" maxlength="16">
+            </div>
+            
+            <div class="auth-message" id="walletMessage" style="margin-top: 8px;"></div>
+
+            <button class="nav-btn nav-btn-primary" id="walletBtn" style="width: 100%; margin-top: 8px;" onclick="createWallet()">Initialize Wallet</button>
+        </div>
+    </div>
+
+    <!-- Payment Overlay -->
+    <div class="auth-overlay" id="paymentOverlay" style="display: none; opacity: 0; z-index: 2000;">
+        <div class="glass-card auth-card">
+            <div class="auth-header" style="font-size: 24px;">DEPOSIT FUNDS</div>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 16px; font-size: 14px;" id="paySubtext">Secure Credit Card Gateway</p>
+            
+            <div class="auth-input-group">
+                <label>Amount (USD)</label>
+                <input type="number" class="auth-input" id="payAmount" placeholder="e.g. 1000">
+            </div>
+
+            <div class="auth-input-group" id="payBankGroup" style="display: none;">
+                <label>Destination Bank</label>
+                <select class="auth-input" id="payBank" style="background: rgba(255, 255, 255, 0.05); color: #fff; cursor: pointer; border: 1px solid var(--border);">
+                    <option value="" style="color: black;">-- Select Indian Bank --</option>
+                    <option value="SBI" style="color: black;">State Bank of India (SBI)</option>
+                    <option value="HDFC" style="color: black;">HDFC Bank</option>
+                    <option value="ICICI" style="color: black;">ICICI Bank</option>
+                    <option value="AXIS" style="color: black;">Axis Bank</option>
+                    <option value="PNB" style="color: black;">Punjab National Bank (PNB)</option>
+                    <option value="BOB" style="color: black;">Bank of Baroda (BOB)</option>
+                    <option value="KOTAK" style="color: black;">Kotak Mahindra Bank</option>
+                    <option value="IDFC" style="color: black;">IDFC First Bank</option>
+                    <option value="INDUSIND" style="color: black;">IndusInd Bank</option>
+                    <option value="CANARA" style="color: black;">Canara Bank</option>
+                    <option value="UNION" style="color: black;">Union Bank of India</option>
+                </select>
+            </div>
+
+            <div class="auth-input-group" id="payAccountGroup" style="display: none;">
+                <label>Account Number</label>
+                <input type="text" class="auth-input" id="payAccountNumber" placeholder="Enter Destination Account Number" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+
+            <div class="auth-input-group" id="payPhotoGroup" style="display: none;">
+                <label>Upload Payment Receipt Photo</label>
+                <input type="file" id="payPhoto" class="auth-input" accept="image/*" style="padding: 10px;">
+            </div>
+
+            <div class="auth-message" id="payMessage"></div>
+
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="nav-btn nav-btn-outline" style="flex: 1;" onclick="closePayment()">Cancel</button>
+                <button class="nav-btn nav-btn-primary" id="payBtn" style="flex: 2;" onclick="processPayment()">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app-container">
+
+    <!-- Transfer Overlay -->
+    <div class="auth-overlay" id="transferOverlay" style="display: none; opacity: 0; z-index: 2000;">
+        <div class="glass-card auth-card">
+            <div class="auth-header" style="font-size: 24px;">P2P TRANSFER</div>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 20px; font-size: 14px;">Transfer GENX tokens to another vault. This action is instantaneous and irreversible.</p>
+            
+            <div class="auth-input-group">
+                <label>Recipient Account Number (0x...)</label>
+                <input type="text" class="auth-input" id="transferAddress" placeholder="e.g. 0x71C7656EC7ab88b098defB751B7401B5f6d8976F">
+            </div>
+
+            <div class="auth-input-group">
+                <label>Amount (GENX)</label>
+                <input type="number" class="auth-input" id="transferAmount" placeholder="e.g. 50">
+            </div>
+            
+            <div class="auth-message" id="transferMessage" style="margin-top: 8px;"></div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="nav-btn nav-btn-outline" style="flex: 1;" onclick="closeTransfer()">Cancel</button>
+                <button class="nav-btn nav-btn-primary" style="flex: 1;" onclick="processTransfer()">Send Tokens</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-logo">
+            <div class="nav-logo-icon">V</div>
+            <span class="nav-logo-text">GENX VAULT</span>
+        </div>
+        <div class="nav-links">
+            <div class="nav-link active">Dashboard</div>
+            <div class="nav-link">Portfolio</div>
+            <div class="nav-link">Games</div>
+            <div class="nav-link">Rewards</div>
+            <div class="nav-link">Settings</div>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn nav-btn-outline" onclick="logout()">Disconnect</button>
+            <button class="nav-btn nav-btn-primary">Launch App</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Wallet Section -->
+        <section class="hero-section">
+            <div class="glass-card wallet-main wallet-card reveal">
+                <div class="card-glow" style="background: var(--accent); left: -50px; top: -50px;"></div>
+                <div class="wallet-info">
+                    <span class="wallet-label">Total Balance</span>
+                    <div class="wallet-balance">
+                        <span class="wallet-balance-inner" id="balanceValue">\$0.00</span>
+                        <div class="wallet-balance-shimmer"></div>
+                    </div>
+                    <div class="wallet-change">
+                        <span class="wallet-change-value">+\$2,847.32</span>
+                        <span class="wallet-change-period">this month</span>
+                    </div>
+                    <div class="wallet-account" style="margin-top: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <span class="wallet-label" style="font-size: 0.85rem; color: var(--text-muted);">Account Number</span>
+                        <button id="walletAddress" class="wallet-address" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 0.55rem 0.85rem; border-radius: 999px; cursor: pointer; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px;">Hidden</button>
+                    </div>
+                </div>
+                <div class="wallet-actions">
+                    <button class="wallet-btn wallet-btn-deposit" onclick="openPayment('deposit', event)">
+                        <span class="wallet-btn-icon">+</span>
+                        Deposit
+                    </button>
+                    <button class="wallet-btn wallet-btn-withdraw" onclick="openPayment('withdraw', event)">
+                        <span class="wallet-btn-icon">-</span>
+                        Withdraw
+                    </button>
+                    <button class="wallet-btn" style="background: linear-gradient(135deg, rgba(160, 32, 240, 0.1), rgba(160, 32, 240, 0.05)); border: 1px solid rgba(160, 32, 240, 0.2);" onclick="openTransfer(event)">
+                        <span class="wallet-btn-icon">⇄</span>
+                        Transfer
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Grid -->
+        <section class="stats-grid">
+            <div class="glass-card stat-card reveal reveal-delay-1">
+                <div class="stat-icon stat-icon-cyan">💎</div>
+                <div class="stat-value" data-count="12847">0</div>
+                <div class="stat-label">GENX Tokens</div>
+            </div>
+            <div class="glass-card stat-card reveal reveal-delay-2">
+                <div class="stat-icon stat-icon-pink">🎯</div>
+                <div class="stat-value" data-count="156">0</div>
+                <div class="stat-label">Goals Achieved</div>
+            </div>
+            <div class="glass-card stat-card reveal reveal-delay-3">
+                <div class="stat-icon stat-icon-green">⚡</div>
+                <div class="stat-value" data-count="42">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="glass-card stat-card reveal reveal-delay-4">
+                <div class="stat-icon stat-icon-gold">🏆</div>
+                <div class="stat-value" data-count="89">0</div>
+                <div class="stat-label">Rank Position</div>
+            </div>
+        </section>
+
+        <!-- Chart Section -->
+        <section class="chart-section">
+            <div class="glass-card chart-main reveal">
+                <div class="chart-header">
+                    <h3 class="chart-title">Portfolio Performance</h3>
+                    <div class="chart-tabs">
+                        <div class="chart-tab active">1W</div>
+                        <div class="chart-tab">1M</div>
+                        <div class="chart-tab">3M</div>
+                        <div class="chart-tab">1Y</div>
+                        <div class="chart-tab">ALL</div>
+                    </div>
+                </div>
+                <div class="chart-container" id="chartContainer">
+                    <svg class="chart-svg" viewBox="0 0 800 250" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#00f0ff" />
+                                <stop offset="50%" stop-color="#00ff88" />
+                                <stop offset="100%" stop-color="#ff00aa" />
+                            </linearGradient>
+                            <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(0, 240, 255, 0.3)" />
+                                <stop offset="100%" stop-color="rgba(0, 240, 255, 0)" />
+                            </linearGradient>
+                        </defs>
+                        <path class="chart-area"
+                            d="M0,250 L0,180 Q100,160 200,140 T400,100 T600,120 T800,60 L800,250 Z" />
+                        <path class="chart-line" d="M0,180 Q100,160 200,140 T400,100 T600,120 T800,60" />
+                        <circle class="chart-dot" cx="0" cy="180" r="6" />
+                        <circle class="chart-dot" cx="200" cy="140" r="6" />
+                        <circle class="chart-dot" cx="400" cy="100" r="6" />
+                        <circle class="chart-dot" cx="600" cy="120" r="6" />
+                        <circle class="chart-dot" cx="800" cy="60" r="6" />
+                    </svg>
+                    <div class="chart-tooltip" id="chartTooltip">
+                        <div style="font-weight: 600;">\$12,847.32</div>
+                        <div style="color: var(--text-muted); font-size: 11px;">Mar 31, 2026</div>
+                    </div>
+            <div class="glass-card goals-card reveal reveal-delay-1">
+                <h3 class="goals-title">Savings Goals</h3>
+                <div class="goal-item">
+                    <div class="goal-progress-ring">
+                        <svg width="56" height="56">
+                            <circle class="goal-ring-bg" cx="28" cy="28" r="25" />
+                            <circle class="goal-ring-progress" cx="28" cy="28" r="25"
+                                style="--progress: 47; stroke: var(--accent-green);" />
+                        </svg>
+                        <span class="goal-percent">70%</span>
+                    </div>
+                    <div class="goal-info">
+                        <div class="goal-name">Emergency Fund</div>
+                        <div class="goal-amount">\$7,000 / \$10,000</div>
+                    </div>
+                    <span class="goal-status goal-status-on-track">On Track</span>
+                </div>
+                <div class="goal-item">
+                    <div class="goal-progress-ring">
+                        <svg width="56" height="56">
+                            <circle class="goal-ring-bg" cx="28" cy="28" r="25" />
+                            <circle class="goal-ring-progress" cx="28" cy="28" r="25"
+                                style="--progress: 94; stroke: var(--accent);" />
+                        </svg>
+                        <span class="goal-percent">60%</span>
+                    </div>
+                    <div class="goal-info">
+                        <div class="goal-name">Vacation Fund</div>
+                        <div class="goal-amount">\$3,000 / \$5,000</div>
+                    </div>
+                    <span class="goal-status goal-status-ahead">Ahead</span>
+                </div>
+                <div class="goal-item">
+                    <div class="goal-progress-ring">
+                        <svg width="56" height="56">
+                            <circle class="goal-ring-bg" cx="28" cy="28" r="25" />
+                            <circle class="goal-ring-progress" cx="28" cy="28" r="25"
+                                style="--progress: 126; stroke: var(--accent-gold);" />
+                        </svg>
+                        <span class="goal-percent">80%</span>
+                    </div>
+                    <div class="goal-info">
+                        <div class="goal-name">New Car</div>
+                        <div class="goal-amount">\$16,000 / \$20,000</div>
+                    </div>
+                    <span class="goal-status goal-status-on-track">On Track</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Games Section -->
+        <!-- Games Section -->
+        <section class="games-section reveal">
+            <div class="game-console" id="gameConsoleMain" style="position: relative; min-height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <!-- Back Button -->
+                <div class="back-btn" id="gameBackBtn" style="display: none; position: absolute; top: 20px; left: 20px; cursor: pointer; color: var(--accent);" onclick="showGameMenu()">
+                    <span>←</span> BACK
+                </div>
+
+                <div class="section-title" id="gameMainTitle" style="color: var(--accent); margin-bottom: 0.5rem;">
+                    <span>XGAME HUB</span>
+                </div>
+                
+                <!-- Game Menu (9 Slots) -->
+                <div id="gameMenu" style="width: 100%;">
+                    <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.8rem; letter-spacing: 2px;">SELECT PROTOCOL ARENA</p>
+                    <div class="game-grid">
+                        <div class="game-cell" onclick="loadGame('xo')"><i>⚔️</i><span>XO Duel</span></div>
+                        <div class="game-cell" onclick="loadGame('ludo')"><i>🎲</i><span>Ludo Lite</span></div>
+                        <div class="game-cell" onclick="loadGame('slots')"><i>🎰</i><span>Slots</span></div>
+                        <div class="game-cell" onclick="loadGame('dice')"><i>🔢</i><span>High/Low</span></div>
+                        <div class="game-cell" onclick="loadGame('coin')"><i>🪙</i><span>Flip</span></div>
+                        <div class="game-cell" onclick="loadGame('memory')"><i>🧠</i><span>Memory</span></div>
+                        <div class="game-cell" onclick="loadGame('guess')"><i>🔮</i><span>Oracle</span></div>
+                        <div class="game-cell" onclick="loadGame('speed')"><i>⚡</i><span>Reflex</span></div>
+                        <div class="game-cell" onclick="loadGame('color')"><i>🎨</i><span>Chroma</span></div>
+                    </div>
+                </div>
+
+                <!-- Game Views -->
+                <div id="gameViews" style="width: 100%; display: none;">
+                    <!-- Tic Tac Toe -->
+                    <div id="view-xo" class="game-view">
+                        <div class="game-grid" id="xo-grid" style="max-width: 300px; margin: 1rem auto;">
+                            <div class="game-cell" data-xo="0" onclick="playXO(0)"></div>
+                            <div class="game-cell" data-xo="1" onclick="playXO(1)"></div>
+                            <div class="game-cell" data-xo="2" onclick="playXO(2)"></div>
+                            <div class="game-cell" data-xo="3" onclick="playXO(3)"></div>
+                            <div class="game-cell" data-xo="4" onclick="playXO(4)"></div>
+                            <div class="game-cell" data-xo="5" onclick="playXO(5)"></div>
+                            <div class="game-cell" data-xo="6" onclick="playXO(6)"></div>
+                            <div class="game-cell" data-xo="7" onclick="playXO(7)"></div>
+                            <div class="game-cell" data-xo="8" onclick="playXO(8)"></div>
+                        </div>
+                        <div class="bet-input-container">
+                            <input type="number" id="xoBet" class="auth-input" style="width: 120px;" value="10">
+                            <button class="cyber-btn" onclick="initXO()">START XO DUEL</button>
+                        </div>
+                        <div id="xo-score-display" style="color: var(--accent); margin-top: 10px;">Status: Ready</div>
+                    </div>
+
+                    <!-- Ludo Lite -->
+                    <div id="view-ludo" class="game-view" style="display: none;">
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;">Multiplayer Sim Prototype</p>
+                        <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 20px;">
+                            <div style="display: flex; justify-content: space-around; font-size: 2rem; margin-bottom: 2rem;">
+                                <div id="ludo-p1">X 🏠</div>
+                                <div id="ludo-p2" style="opacity: 0.3;">O 🏠</div>
+                            </div>
+                            <div id="ludo-pos" style="color: var(--accent); font-family: monospace; font-size: 1.2rem; margin-bottom: 1rem;">PLAYER POSITION: 0/10</div>
+                            <div class="bet-input-container">
+                                <input type="number" id="ludoBet" class="auth-input" style="width: 120px;" value="20">
+                                <button class="cyber-btn" onclick="playLudoRound()">ROLL DICE</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Genesis Slots -->
+                    <div id="view-slots" class="game-view" style="display: none;">
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">GENESIS QUANTUM SLOTS</p>
+                        <div id="slot-machine" style="display: flex; gap: 15px; justify-content: center; margin-bottom: 2rem;">
+                            <div class="game-cell" id="reel-1" style="font-size: 3rem;">?</div>
+                            <div class="game-cell" id="reel-2" style="font-size: 3rem;">?</div>
+                            <div class="game-cell" id="reel-3" style="font-size: 3rem;">?</div>
+                        </div>
+                        <div class="bet-input-container">
+                            <input type="number" id="slotsBet" class="auth-input" style="width: 120px;" value="25">
+                            <button class="cyber-btn" onclick="playSlots()">PULL PROTOCOL LEVER</button>
+                        </div>
+                        <div id="slots-msg" style="margin-top: 1rem; color: var(--accent);">3 Diamonds = x10 Payout</div>
+                    </div>
+
+                    <!-- Coin Clash -->
+                    <div id="view-coin" class="game-view" style="display: none;">
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">BINARY CLASH: HEADS OR TAILS</p>
+                        <div id="coin-visual" style="font-size: 5rem; margin: 2rem auto; width: 120px; height: 120px; background: rgba(255,215,0,0.1); border: 2px solid gold; border-radius: 50%; display: flex; align-items: center; justify-content: center;">🪙</div>
+                        <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem;">
+                             <button class="cyber-btn" id="pickHeads" onclick="playCoin('HEADS')">HEADS</button>
+                             <button class="cyber-btn" id="pickTails" onclick="playCoin('TAILS')">TAILS</button>
+                        </div>
+                        <div class="bet-input-container">
+                            <input type="number" id="coinBet" class="auth-input" style="width: 120px;" value="50">
+                        </div>
+                        <div id="coin-msg" style="margin-top: 1rem; color: var(--text-muted);">Double or nothing on the flip.</div>
+                    </div>
+
+                    <!-- Generic View -->
+                    <div id="view-other" class="game-view" style="display: none;">
+                        <h2 style="color: var(--accent-alt);">MODULE OFFLINE</h2>
+                        <p style="color: var(--text-muted);">Synchronizing multiplayer assets...</p>
+                        <button class="cyber-btn" onclick="showGameMenu()">RETURN</button>
+                    </div>
+                </div>
+                <div id="game-status-msg" style="margin-top: 1rem; color: var(--text-muted);"></div>
+            </div>
+        </section>
+
+        <!-- Transactions -->
+        <section class="transactions-section reveal">
+            <div class="glass-card transactions-card">
+                <div class="transactions-header">
+                    <h3 class="section-title">
+                        <span class="section-title-icon">📜</span>
+                        Recent Transactions
+                    </h3>
+                    <div class="section-action">
+                        View All
+                        <span>→</span>
+                    </div>
+                </div>
+                <div class="transactions-list" id="transactionsList">
+                    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">Fetching ledger...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Achievements -->
+        <section class="achievements-section reveal">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="section-title-icon">🏅</span>
+                    Achievements
+                </h2>
+                <div class="section-action">
+                    View All
+                    <span>→</span>
+                </div>
+            </div>
+            <div class="achievements-grid">
+                <div class="glass-card achievement-card">
+                    <span class="achievement-new">NEW</span>
+                    <div class="achievement-badge">
+                        <div class="achievement-badge-inner">🚀</div>
+                    </div>
+                    <div class="achievement-name">Early Adopter</div>
+                    <div class="achievement-desc">Joined in beta</div>
+                </div>
+                <div class="glass-card achievement-card">
+                    <div class="achievement-badge">
+                        <div class="achievement-badge-inner">💎</div>
+                    </div>
+                    <div class="achievement-name">Diamond Hands</div>
+                    <div class="achievement-desc">30+ day streak</div>
+                </div>
+                <div class="glass-card achievement-card">
+                    <div class="achievement-badge">
+                        <div class="achievement-badge-inner">🎯</div>
+                    </div>
+                    <div class="achievement-name">Goal Crusher</div>
+                    <div class="achievement-desc">10 goals reached</div>
+                </div>
+                <div class="glass-card achievement-card achievement-locked">
+                    <div class="achievement-badge">
+                        <div class="achievement-badge-inner">👑</div>
+                    </div>
+                    <div class="achievement-name">Royal Vault</div>
+                    <div class="achievement-desc">\$50k balance</div>
+                </div>
+                <div class="glass-card achievement-card achievement-locked">
+                    <div class="achievement-badge">
+                        <div class="achievement-badge-inner">🌟</div>
+                    </div>
+                    <div class="achievement-name">Super Nova</div>
+                    <div class="achievement-desc">100 day streak</div>
+                </div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_HOST = window.location.protocol.startsWith('http') && window.location.hostname ? window.location.hostname : 'localhost';
+        const API_BASE = `http://${API_HOST}:5000/api`;
+        let authToken = localStorage.getItem('genx_token');
+
+        // Initialize variables first
+        const cursorGlow = document.getElementById('cursorGlow');
+        
+        let mouseX = 0;
+        let mouseY = 0;
+        let animationFrameId = null;
+
+        let authMode = 'login'; // 'login' or 'register'
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Authenticate' : 'Initialize Vault';
+            document.getElementById('authMessage').textContent = '';
+            document.getElementById('confirmPasswordGroup').style.display = mode === 'register' ? 'flex' : 'none';
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('authUsername').value;
+            const password = document.getElementById('authPassword').value;
+            const msgEl = document.getElementById('authMessage');
+            
+            if(!username || !password) {
+                msgEl.textContent = 'Credentials required.';
+                return;
+            }
+
+            if (authMode === 'register') {
+                const confPass = document.getElementById('authConfirmPassword').value;
+                if (password !== confPass) {
+                    msgEl.textContent = 'Passwords do not match.';
+                    return;
+                }
+            }
+
+            msgEl.textContent = 'Processing...';
+            try {
+                const res = await fetch(`${API_BASE}/${authMode}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await res.json();
+                if(data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('genx_token', authToken);
+                    checkWalletStatus();
+                } else {
+                    msgEl.textContent = data.message || 'Authentication failed.';
+                }
+            } catch (err) {
+                console.error("Fetch Exception:", err);
+                msgEl.textContent = 'Backend offline or CORS error. See console.';
+            }
+        }
+
+        function checkWalletStatus() {
+            fetch(`${API_BASE}/me`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    document.getElementById('authOverlay').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('authOverlay').style.display = 'none';
+                        if (!data.wallet_created) {
+                            document.getElementById('walletOverlay').style.display = 'flex';
+                            // trigger reflow
+                            void document.getElementById('walletOverlay').offsetWidth;
+                            document.getElementById('walletOverlay').style.opacity = '1';
+                            initParticles();
+                        } else {
+                            enterApp(data.wallet_address);
+                        }
+                    }, 500);
+                } else {
+                    logout();
+                }
+            }).catch(() => {
+                // If backend offline
+                logout();
+            });
+        }
+
+        function enterApp(walletAddr) {
+            const appContainer = document.getElementById('app-container');
+            appContainer.style.display = 'block';
+            void appContainer.offsetWidth;
+            appContainer.style.opacity = '1';
+
+            if (walletAddr) {
+                const addrEl = document.getElementById('walletAddress');
+                if (addrEl) {
+                    addrEl.dataset.wallet = walletAddr;
+                            addrEl.textContent = 'Copy Address';
+                        addrEl.style.color = 'var(--accent)';
+                        setTimeout(() => {
+                            addrEl.textContent = oldText;
+                            addrEl.style.color = '';
+                        }, 1000);
+                    };
+                }
+            }
+
+            initAnimations();
+            fetchTransactions();
+        }
+
+        async function fetchTransactions() {
+            try {
+                const res = await fetch(`${API_BASE}/transactions`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await res.json();
+                if(data.success) {
+                    const list = document.getElementById('transactionsList');
+                    list.innerHTML = '';
+                    if (data.transactions.length === 0) {
+                        list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:2rem;">No recent activity.</p>';
+                        return;
+                    }
+                    data.transactions.forEach(tx => {
+                        const iconMap = {
+                            'deposit': '↓',
+                            'withdraw': '↑',
+                            'reward': '🎁',
+                            'bet': '🎮',
+                            'swap': '⇄'
+                        };
+                        const iconClass = `tx-icon-${tx.type}`;
+                        const amountClass = tx.amount.includes('+') ? 'tx-value-positive' : (tx.amount.includes('-') ? 'tx-value-negative' : '');
+                        
+                        const item = document.createElement('div');
+                        item.className = 'tx-item';
+                        item.innerHTML = `
+                            <div class="tx-icon ${iconClass}">${iconMap[tx.type] || '⚡'}</div>
+                            <div class="tx-info">
+                                <div class="tx-title">${tx.title}</div>
+                                <div class="tx-meta">
+                                    <span>${tx.date}</span>
+                                    <span class="tx-status tx-status-${tx.status.toLowerCase()}">${tx.status}</span>
+                                </div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value ${amountClass}">${tx.amount}</div>
+                                <div class="tx-usd">${tx.details}</div>
+                            </div>
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        function logout() {
+            localStorage.removeItem('genx_token');
+            location.reload();
+        }
+
+        function openTransfer(e) {
+            if(e) createRipple(e);
+            const overlay = document.getElementById('transferOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                 overlay.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeTransfer() {
+            const overlay = document.getElementById('transferOverlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+        }
+
+        async function processTransfer() {
+            const address = document.getElementById('transferAddress').value;
+            const amount = document.getElementById('transferAmount').value;
+            const msgEl = document.getElementById('transferMessage');
+            
+            if(!address || !amount) {
+                msgEl.textContent = 'Address and amount required.';
+                return;
+            }
+
+            msgEl.textContent = 'Broadcasting to network...';
+            try {
+                const res = await fetch(`${API_BASE}/transactions/transfer`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ address, amount: parseFloat(amount) })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    msgEl.style.color = '#00ff88';
+                    msgEl.textContent = 'Transferred Successfully!';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    msgEl.style.color = '#ff00aa';
+                    msgEl.textContent = data.message;
+                }
+            } catch(e) {
+                msgEl.textContent = 'Network timeout.';
+            }
+        }
+
+        // Page Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('pageLoader').classList.add('hidden');
+                if (authToken) {
+                    // Quick check if token is valid
+                    fetch(`${API_BASE}/me`, {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    }).then(res => res.json()).then(data => {
+                        if(data.success) {
+                            if (!data.wallet_created) {
+                                document.getElementById('walletOverlay').style.display = 'flex';
+                                document.getElementById('walletOverlay').style.opacity = '1';
+                                initParticles();
+                            } else {
+                                enterApp(data.wallet_address);
+                            }
+                        } else {
+                            // Invalid token
+                            localStorage.removeItem('genx_token');
+                            document.getElementById('authOverlay').style.display = 'flex';
+                            document.getElementById('authOverlay').style.opacity = '1';
+                            initParticles();
+                        }
+                    }).catch(() => {
+                         document.getElementById('authOverlay').style.display = 'flex';
+                         document.getElementById('authOverlay').style.opacity = '1';
+                         initParticles();
+                    });
+                } else {
+                    document.getElementById('authOverlay').style.display = 'flex';
+                    document.getElementById('authOverlay').style.opacity = '1';
+                    initParticles();
+                }
+            }, 2000);
+        });
+
+        async function createWallet() {
+            const name = document.getElementById('kycName').value.trim();
+            const email = document.getElementById('kycEmail').value.trim();
+            const phone = document.getElementById('kycPhone').value.trim();
+            const aadhaar = document.getElementById('kycAadhaar').value.trim();
+            const msgEl = document.getElementById('walletMessage');
+
+            if (!name || !email || !phone || !aadhaar) {
+                msgEl.style.color = 'var(--accent-alt)';
+                msgEl.textContent = 'All KYC fields are mandatory.';
+                return;
+            }
+
+            msgEl.style.color = 'var(--text)';
+            msgEl.textContent = 'Verifying Identity & Generating Keypair...';
+
+            try {
+                const res = await fetch(`${API_BASE}/wallet/create`, {
+                    method: 'POST',
+                    headers: { 
+                         'Authorization': `Bearer ${authToken}`,
+                         'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ name, email, phone, aadhaar })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    msgEl.style.color = 'var(--accent-green)';
+                    msgEl.textContent = 'Identity Verified! Wallet active.';
+                    setTimeout(() => {
+                        document.getElementById('walletOverlay').style.opacity = '0';
+                        setTimeout(() => {
+                            document.getElementById('walletOverlay').style.display = 'none';
+                            enterApp(data.wallet_address);
+                        }, 500);
+                    }, 1500);
+                } else {
+                    msgEl.style.color = 'var(--accent-alt)';
+                    msgEl.textContent = data.message || 'Verification failed.';
+                }
+            } catch(e) {
+                msgEl.style.color = 'var(--accent-alt)';
+                msgEl.textContent = 'Connection error.';
+            }
+        }
+
+        let activePaymentType = 'deposit';
+        function openPayment(type, e) {
+            createRipple(e);
+            activePaymentType = type;
+            document.getElementById('paymentOverlay').style.display = 'flex';
+            // trigger reflow
+            void document.getElementById('paymentOverlay').offsetWidth;
+            document.getElementById('paymentOverlay').style.opacity = '1';
+            document.getElementById('payMessage').textContent = '';
+            document.getElementById('payAmount').value = '';
+            
+            const header = document.querySelector('#paymentOverlay .auth-header');
+            const subtext = document.getElementById('paySubtext');
+            const btn = document.getElementById('payBtn');
+            const bankGroup = document.getElementById('payBankGroup');
+            const accountGroup = document.getElementById('payAccountGroup');
+            const photoGroup = document.getElementById('payPhotoGroup');
+            
+            if (type === 'deposit') {
+                 header.textContent = 'DEPOSIT FUNDS';
+                 subtext.textContent = 'Manual Wire Transfer & Verification';
+                 if(bankGroup) bankGroup.style.display = 'none';
+                 if(accountGroup) accountGroup.style.display = 'none';
+                 if(photoGroup) photoGroup.style.display = 'block';
+                 btn.textContent = 'Upload & Request Verification';
+            } else {
+                 header.textContent = 'WITHDRAW FUNDS';
+                 subtext.textContent = 'Direct Bank Transfer (NEFT/RTGS)';
+                 if(bankGroup) bankGroup.style.display = 'block';
+                 if(accountGroup) accountGroup.style.display = 'block';
+                 if(photoGroup) photoGroup.style.display = 'none';
+                 btn.textContent = 'Initiate Bank Transfer';
+            }
+        }
+        
+        function closePayment() {
+            document.getElementById('paymentOverlay').style.opacity = '0';
+            setTimeout(() => {
+                 document.getElementById('paymentOverlay').style.display = 'none';
+            }, 500);
+        }
+        
+        async function processPayment() {
+            const amount = document.getElementById('payAmount').value;
+            const msgEl = document.getElementById('payMessage');
+            if (!amount || amount <= 0) {
+                 msgEl.style.color = 'var(--accent-alt)';
+                 msgEl.textContent = 'Enter a valid amount';
+                 return;
+            }
+            
+            let reqBody = { amount: parseFloat(amount) };
+            
+            if (activePaymentType === 'deposit') {
+                const fileInput = document.getElementById('payPhoto');
+                if (!fileInput.files[0]) {
+                     msgEl.style.color = 'var(--accent-alt)';
+                     msgEl.textContent = 'A payment screenshot is required.';
+                     return;
+                }
+                const fileReader = new FileReader();
+                let imageBase64 = await new Promise((resolve) => {
+                     fileReader.onload = () => resolve(fileReader.result);
+                     fileReader.readAsDataURL(fileInput.files[0]);
+                });
+                reqBody.image = imageBase64;
+            } else {
+                const bank = document.getElementById('payBank').value;
+                const acc = document.getElementById('payAccountNumber').value;
+                if (!bank || !acc) {
+                     msgEl.style.color = 'var(--accent-alt)';
+                     msgEl.textContent = 'Bank destination and Account Number are required.';
+                     return;
+                }
+                reqBody.bank = bank;
+                reqBody.account = acc;
+            }
+            
+            msgEl.style.color = 'var(--accent)';
+            msgEl.textContent = 'Processing Transaction...';
+            
+            try {
+                const res = await fetch(`${API_BASE}/transactions/${activePaymentType}`, {
+                    method: 'POST',
+                    headers: { 
+                         'Content-Type': 'application/json',
+                         'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(reqBody)
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    msgEl.style.color = 'var(--accent-green)';
+                    msgEl.textContent = data.message || 'Transaction Successful!';
+                    setTimeout(() => {
+                        location.reload(); 
+                    }, 2000);
+                } else {
+                    msgEl.style.color = 'var(--accent-alt)';
+                    msgEl.textContent = data.error || data.message || 'Transaction failed';
+                }
+            } catch (err) {
+                 msgEl.style.color = 'var(--accent-alt)';
+                 msgEl.textContent = 'Network error during transaction.';
+            }
+        }
+
+        // Initialize all animations
+        function initAnimations() {
+            animateBalance();
+            animateCounters();
+            animateGoalRings();
+            initScrollReveal();
+        }
+
+        // Particle System
+        let canvas, ctx, particles, mouse;
+        
+        class Particle {
+            constructor(layer) {
+                this.layer = layer;
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * (layer === 'front' ? 3 : 1.5);
+                this.speedX = (Math.random() - 0.5) * (layer === 'front' ? 1 : 0.5);
+                this.speedY = (Math.random() - 0.5) * (layer === 'front' ? 1 : 0.5);
+                this.opacity = layer === 'front' ? Math.random() * 0.8 + 0.2 : Math.random() * 0.4;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Parallax effect
+                const parallaxFactor = this.layer === 'front' ? 0.02 : 0.01;
+                this.x += (mouse.x - canvas.width / 2) * parallaxFactor * 0.1;
+                this.y += (mouse.y - canvas.height / 2) * parallaxFactor * 0.1;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(0, 243, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            canvas = document.getElementById('bg-canvas');
+            ctx = canvas.getContext('2d');
+            mouse = { x: 0, y: 0 };
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            document.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            particles = [];
+            for (let i = 0; i < 30; i++) {
+                particles.push(new Particle('back'));
+            }
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle('front'));
+            }
+
+            animateParticles();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        const opacity = (1 - distance / 100) * 0.15;
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${opacity})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            connectParticles();
+            animationFrameId = requestAnimationFrame(animateParticles);
+        }
+
+        // Cursor Glow Effect
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            if (cursorGlow) {
+                cursorGlow.style.left = mouseX + 'px';
+                cursorGlow.style.top = mouseY + 'px';
+            }
+        });
+
+        // Card Tilt Effect
+        function initCardTilt() {
+            const cards = document.querySelectorAll('.glass-card');
+
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = (y - centerY) / 20;
+                    const rotateY = (centerX - x) / 20;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+                    card.style.setProperty('--mouse-x', (x / rect.width * 100) + '%');
+                    card.style.setProperty('--mouse-y', (y / rect.height * 100) + '%');
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        }
+
+        // Balance Animation
+        function animateBalance() {
+            const balanceEl = document.getElementById('balanceValue');
+            const target = 12847.32;
+            const duration = 2000;
+            const start = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                const current = target * eased;
+
+                balanceEl.textContent = '\$' + current.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-value[data-count]');
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.dataset.count);
+                const duration = 1500;
+                const start = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.floor(target * eased);
+
+                    counter.textContent = current.toLocaleString();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    }
+                }
+
+                requestAnimationFrame(update);
+            });
+        }
+
+        // Goal Ring Animation
+        function animateGoalRings() {
+            const rings = document.querySelectorAll('.goal-ring-progress');
+
+            setTimeout(() => {
+                rings.forEach(ring => {
+                    ring.classList.add('animated');
+                });
+            }, 500);
+        }
+
+        // XGame Hub Hub Logic
+        function loadGame(gameId) {
+            document.getElementById('gameMenu').style.display = 'none';
+            document.getElementById('gameViews').style.display = 'block';
+            document.getElementById('gameBackBtn').style.display = 'flex';
+            document.getElementById('gameMainTitle').querySelector('span').textContent = gameId.toUpperCase() + ' PROTOCOL';
+            
+            // Hide all views
+            document.querySelectorAll('.game-view').forEach(v => v.style.display = 'none');
+            
+            const targetView = document.getElementById('view-' + gameId);
+            if (targetView) {
+                targetView.style.display = 'block';
+            } else {
+                document.getElementById('view-other').style.display = 'block';
+            }
+        }
+
+        function showGameMenu() {
+            document.getElementById('gameMenu').style.display = 'block';
+            document.getElementById('gameViews').style.display = 'none';
+            document.getElementById('gameBackBtn').style.display = 'none';
+            document.getElementById('gameMainTitle').querySelector('span').textContent = 'XGAME HUB';
+            xoActive = false;
+        }
+
+        async function placeBet(amount, gameName) {
+            try {
+                const res = await fetch(`${API_BASE}/games/bet`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify({ amount: parseFloat(amount) })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message);
+                    return false;
+                }
+                return true;
+            } catch(e) {
+                return false;
+            }
+        }
+
+        async function collectPayout(amount, gameName) {
+            try {
+                await fetch(`${API_BASE}/games/payout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+                    body: JSON.stringify({ amount: parseFloat(amount), game: gameName })
+                });
+                setTimeout(() => location.reload(), 1500);
+            } catch(e) {}
+        }
+
+        // XO Logic
+        let xoBoard = Array(9).fill(null);
+        let xoActive = false;
+        let currentXOBet = 0;
+
+        async function initXO() {
+            const betVal = document.getElementById('xoBet').value;
+            if (!await placeBet(betVal, 'XO Duel')) return;
+            currentXOBet = parseFloat(betVal);
+
+            xoBoard = Array(9).fill(null);
+            xoActive = true;
+            document.querySelectorAll('#xo-grid .game-cell').forEach(cell => {
+                cell.textContent = '';
+                cell.style.color = '';
+            });
+            document.getElementById('xo-score-display').textContent = 'Status: Your Turn';
+        }
+
+        async function playXO(index) {
+            if (!xoActive || xoBoard[index] !== null) return;
+            xoBoard[index] = 'X';
+            updateXOCell(index, 'X', 'var(--accent)');
+            
+            if (checkXOWin('X')) {
+                xoActive = false;
+                document.getElementById('xo-score-display').textContent = 'WINNER! + ' + (currentXOBet * 2) + ' GENX';
+                await collectPayout(currentXOBet * 2, 'XO Duel');
+                return;
+            }
+            if (!xoBoard.includes(null)) {
+                xoActive = false;
+                document.getElementById('xo-score-display').textContent = 'DRAW! Bet returned.';
+                await collectPayout(currentXOBet, 'XO Duel');
+                return;
+            }
+
+            xoActive = false;
+            setTimeout(() => {
+                let empty = xoBoard.map((v, i) => v === null ? i : null).filter(v => v !== null);
+                let aimove = empty[Math.floor(Math.random() * empty.length)];
+                if (aimove !== undefined) {
+                    xoBoard[aimove] = 'O';
+                    updateXOCell(aimove, 'O', 'var(--accent-alt)');
+                    if (checkXOWin('O')) {
+                        xoActive = false;
+                        document.getElementById('xo-score-display').textContent = 'LOSE! AI takes the pot.';
+                        setTimeout(() => location.reload(), 2000);
+                        return;
+                    }
+                }
+                
+                // FINAL DRAW CHECK 
+                if (!xoBoard.includes(null)) {
+                    xoActive = false;
+                    document.getElementById('xo-score-display').textContent = 'DRAW! Bet returned.';
+                    collectPayout(currentXOBet, 'XO Duel');
+                } else {
+                    xoActive = true;
+                }
+            }, 600);
+        }
+
+        // Genesis Slots
+        async function playSlots() {
+            const betVal = document.getElementById('slotsBet').value;
+            if (!await placeBet(betVal, 'Genesis Slots')) return;
+            
+            const symbols = ['🍒', '🍋', '💎', '7️⃣', '🔔'];
+            let count = 0;
+            const timer = setInterval(() => {
+                document.getElementById('reel-1').textContent = symbols[Math.floor(Math.random()*5)];
+                document.getElementById('reel-2').textContent = symbols[Math.floor(Math.random()*5)];
+                document.getElementById('reel-3').textContent = symbols[Math.floor(Math.random()*5)];
+                count++;
+                if (count > 15) {
+                    clearInterval(timer);
+                    const r1 = document.getElementById('reel-1').textContent;
+                    const r2 = document.getElementById('reel-2').textContent;
+                    const r3 = document.getElementById('reel-3').textContent;
+                    
+                    if (r1 === r2 && r2 === r3) {
+                        let mult = 3;
+                        if (r1 === '💎') mult = 10;
+                        if (r1 === '7️⃣') mult = 25;
+                        collectPayout(betVal * mult, 'Genesis Slots');
+                        document.getElementById('slots-msg').textContent = `JACKPOT! +${betVal * mult} GENX`;
+                    } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+                        collectPayout(betVal * 1.5, 'Genesis Slots');
+                        document.getElementById('slots-msg').textContent = `MATCH! +${betVal * 1.5} GENX`;
+                    } else {
+                        document.getElementById('slots-msg').textContent = 'VOID SPIN.';
+                    }
+                }
+            }, 80);
+        }
+
+        // Coin Clash
+        async function playCoin(choice) {
+            const betVal = document.getElementById('coinBet').value;
+            if (!await placeBet(betVal, 'Coin Clash')) return;
+            
+            document.getElementById('coin-msg').textContent = 'FLIPPING...';
+            setTimeout(() => {
+                const result = Math.random() > 0.5 ? 'HEADS' : 'TAILS';
+                document.getElementById('coin-visual').textContent = result === 'HEADS' ? '🤴' : '🦅';
+                
+                if (choice === result) {
+                    collectPayout(betVal * 2, 'Coin Clash');
+                    document.getElementById('coin-msg').textContent = `WINNER! +${betVal * 2} GENX`;
+                } else {
+                    document.getElementById('coin-msg').textContent = `LOSE! It was ${result}`;
+                    setTimeout(() => location.reload(), 2000);
+                }
+            }, 1000);
+        }
+
+        function updateXOCell(index, mark, color) {
+            const el = document.querySelector(`#xo-grid [data-xo="${index}"]`);
+            if (el) {
+                el.textContent = mark;
+                el.style.color = color;
+            }
+        }
+
+        function checkXOWin(mark) {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(w => w.every(i => xoBoard[i] === mark));
+        }
+
+        // Ludo Lite Logic
+        let ludoPos = 0;
+        let ludoBet = 0;
+        let ludoActive = false;
+
+        async function playLudoRound() {
+            if (!ludoActive) {
+                ludoBet = document.getElementById('ludoBet').value;
+                if (!await placeBet(ludoBet, 'Ludo Lite')) return;
+                ludoActive = true;
+                ludoPos = 0;
+            }
+
+            const roll = Math.floor(Math.random() * 6) + 1;
+            ludoPos += roll;
+            document.getElementById('ludo-pos').textContent = `PLAYER POSITION: ${ludoPos}/10`;
+            
+            if (ludoPos >= 10) {
+                ludoActive = false;
+                document.getElementById('ludo-pos').textContent = 'WINNER! + ' + (ludoBet * 2) + ' GENX';
+                await collectPayout(ludoBet * 2, 'Ludo Lite');
+            } else {
+                if (Math.random() > 0.8) {
+                    ludoActive = false;
+                    document.getElementById('ludo-pos').textContent = 'OPPONENT FINISHED FIRST!';
+                    setTimeout(() => location.reload(), 2000);
+                }
+            }
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            reveals.forEach(el => observer.observe(el));
+        }
+
+        // Ripple Effect
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+
+            ripple.classList.add('ripple');
+            ripple.style.left = (event.clientX - rect.left) + 'px';
+            ripple.style.top = (event.clientY - rect.top) + 'px';
+
+            button.appendChild(ripple);
+
+            setTimeout(() => ripple.remove(), 600);
+        }
+    </script>
+
+    <!-- VIBEKIT ASSISTANT -->
+    <div class="vibe-trigger" onclick="toggleVibeChat(event)">
+        <span>✨</span>
+    </div>
+
+    <div class="vibe-window" id="vibeWindow">
+        <div class="vibe-header">
+            <div class="vibe-avatar">🤖</div>
+            <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 14px;">VIBE KIT AI</div>
+                <div style="font-size: 11px; color: var(--accent);">Operational</div>
+            </div>
+            <div style="cursor: pointer; opacity: 0.5;" onclick="toggleVibeChat()">✕</div>
+        </div>
+        <div class="vibe-content" id="vibeContent">
+            <div class="vibe-msg vibe-msg-bot">
+                Welcome to GENX Vault. I am the VibeKit Assistant. How can I facilitate your financial journey today?
+            </div>
+        </div>
+        <div class="vibe-input-area">
+            <input type="text" class="vibe-input" id="vibeInput" placeholder="Ask anything..." onkeypress="if(event.key==='Enter') sendVibeMessage()">
+            <button class="nav-btn nav-btn-primary" style="padding: 8px 12px; height: auto;" onclick="sendVibeMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleVibeChat(e) {
+            if(e) createRipple(e);
+            const win = document.getElementById('vibeWindow');
+            win.classList.toggle('active');
+        }
+
+        function sendVibeMessage() {
+            const input = document.getElementById('vibeInput');
+            const val = input.value.trim();
+            if(!val) return;
+
+            const content = document.getElementById('vibeContent');
+            
+            // User Message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'vibe-msg vibe-msg-user';
+            userMsg.textContent = val;
+            content.appendChild(userMsg);
+            
+            input.value = '';
+            content.scrollTop = content.scrollHeight;
+
+            // Bot Response (Simulated)
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'vibe-msg vibe-msg-bot';
+                
+                let response = "I'm processing that through our VibeKit neural layer... Currently, I can assist with balance checks, game payouts, and vault transfers.";
+                
+                if(val.toLowerCase().includes('balance')) response = "Your current GENX balance is reflected on your main dashboard. We synchronize with the backend every 60 seconds.";
+                if(val.toLowerCase().includes('game')) response = "Our XGame Hub currently features 9 high-stakes protocols including XO Duel, Ludo Lite, and Genesis Slots.";
+                if(val.toLowerCase().includes('transfer')) response = "To transfer, use the 'Transfer' button in your wallet card. You will need the recipient's 0x account number.";
+                
+                botMsg.textContent = response;
+                content.appendChild(botMsg);
+                content.scrollTop = content.scrollHeight;
+            }, 800);
+        }
+
+        // --- OLD SCRIPTS ---
+        // Chart Tab Interaction
+        document.querySelectorAll('.chart-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

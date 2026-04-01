@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GENESIS VAULT ADMIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --surface: #111111;
+            --text: #ffffff;
+            --accent: #00f0ff;
+            --accent-green: #00ff88;
+            --accent-alt: #ff003c;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        body { margin: 0; background: var(--bg-color); color: var(--text); font-family: 'Outfit', sans-serif; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 40px; }
+        h1 { margin: 0; font-weight: 400; letter-spacing: 2px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text); font-weight: 500; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-family: 'Outfit'; font-weight: 500; transition: 0.2s; }
+        .btn-approve { background: rgba(0,255,136,0.1); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .btn-approve:hover { background: var(--accent-green); color: #000; }
+        .btn-reject { background: rgba(255,0,60,0.1); color: var(--accent-alt); border: 1px solid var(--accent-alt); }
+        .btn-reject:hover { background: var(--accent-alt); color: #000; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; z-index: 1000; }
+        .modal img { max-width: 90%; max-height: 90%; border-radius: 8px; border: 1px solid var(--border); }
+        .modal-close { position: absolute; top: 20px; right: 40px; font-size: 40px; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container" id="login-view">
+        <div class="card" style="max-width: 400px; margin: 100px auto; text-align: center;">
+            <h2 style="font-weight: 400; letter-spacing: 2px;">ADMIN AUTHENTICATION</h2>
+            <p style="color: #666; font-size: 14px;">Sign in or create universal Admin Protocol master node.</p>
+            <input type="password" id="adminPass" placeholder="Master Password..." style="width: 100%; padding: 12px; margin: 16px 0; background: transparent; border: 1px solid var(--border); color: #fff; box-sizing: border-box; font-family: monospace;">
+            <button class="btn btn-approve" style="width: 100%; padding: 12px; font-size: 16px;" onclick="adminLogin()">Access Terminal</button>
+            <div id="loginMsg" style="margin-top: 10px; color: var(--accent-alt);"></div>
+        </div>
+    </div>
+
+    <div class="container" id="dash-view" style="display: none;">
+        <div class="header">
+            <h1>GENESIS VAULT ADMIN TERMINAL</h1>
+            <button class="btn btn-reject" onclick="logout()">Terminate Session</button>
+        </div>
+        
+        <div class="card">
+            <h3 style="margin-top: 0; color: var(--accent); font-weight: 400; letter-spacing: 1px;">PENDING VERIFICATION QUEUE</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date Time</th>
+                        <th>User Protocol</th>
+                        <th>USD Amount</th>
+                        <th>Bank Receipt</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="depositsBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="photoModal">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <img id="modalImg" src="">
+    </div>
+
+    <script>
+        const API_HOST = window.location.protocol.startsWith('http') && window.location.hostname ? window.location.hostname : '127.0.0.1';
+        const API = `http://${API_HOST}:5000/api`;
+        let token = localStorage.getItem('admin_token');
+
+        if(token) showDash();
+
+        async function adminLogin() {
+            const p = document.getElementById('adminPass').value;
+            // Attempt normal login to 'admin'
+            const res = await fetch(`${API}/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: 'admin', password: p})
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                token = data.token;
+                localStorage.setItem('admin_token', token);
+                showDash();
+            } else {
+                // If admin account doesn't exist, this automatically provisions it 
+                const reg = await fetch(`${API}/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: 'admin', password: p})
+                });
+                const regData = await reg.json();
+                if(regData.success) {
+                    token = regData.token;
+                    localStorage.setItem('admin_token', token);
+                    showDash();
+                } else {
+                    document.getElementById('loginMsg').textContent = 'Invalid Protocol Credentials';
+                }
+            }
+        }
+
+        function showDash() {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('dash-view').style.display = 'block';
+            loadDeposits();
+            // Poll for new deposits every 10 seconds automatically
+            setInterval(loadDeposits, 10000);
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            location.reload();
+        }
+
+        async function loadDeposits() {
+            try {
+                const res = await fetch(`${API}/admin/deposits`, {
+                    headers: {'Authorization': `Bearer ${token}`}
+                });
+                const data = await res.json();
+                if(!data.success) { 
+                    if (data.message === "Admin clearance required.") logout();
+                    return; 
+                }
+
+                const tbody = document.getElementById('depositsBody');
+                tbody.innerHTML = '';
+                
+                if (data.deposits.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: #555; background: rgba(255,255,255,0.02);">Terminal queue is completely empty.</td></tr>';
+                    return;
+                }
+
+                data.deposits.forEach(d => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="color: #666; font-size: 14px;">${d.timestamp || ''}</td>
+                        <td style="font-weight: 500; color: var(--accent);"><span style="color:#555">@</span>${d.username.toUpperCase()}</td>
+                        <td style="color: var(--accent-green); font-weight: bold; font-family: monospace; font-size: 16px;">\$${d.amount.toLocaleString()}</td>
+                        <td>
+                            <button class="btn" style="background: rgba(0,240,255,0.1); border: 1px solid var(--accent); color: var(--accent);" onclick="viewPhoto('${d.image}')">View Proof</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-approve" style="margin-right: 8px;" onclick="action('${d.id}', 'approve')">Approve Transfer</button>
+                            <button class="btn btn-reject" onclick="action('${d.id}', 'reject')">Reject False Proof</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch(e) {
+                console.error("Connection off.");
+            }
+        }
+
+        function viewPhoto(b64) {
+            document.getElementById('modalImg').src = b64;
+            document.getElementById('photoModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+        
+        // click outside modal to close
+        document.getElementById('photoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        async function action(id, type) {
+            if(!confirm(`SYSTEM: Confirm action [${type.toUpperCase()}] for this deposit?`)) return;
+            const res = await fetch(`${API}/admin/deposits/${id}/${type}`, {
+                method: 'POST',
+                headers: {'Authorization': `Bearer ${token}`}
+            });
+            const data = await res.json();
+            alert(data.message);
+            loadDeposits();
+        }
+    </script>
+</body>
+</html>

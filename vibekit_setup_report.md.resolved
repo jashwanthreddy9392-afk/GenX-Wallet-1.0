@@ -1,0 +1,38 @@
+# VibeKit Installation Report (Windows)
+
+VibeKit has been successfully installed on your machine! This report documents the steps taken and provides a quick reference for Path configuration and Cursor integration.
+
+## ✅ Installation Summary
+I have followed **Method 1 (NPM)** from your provided guide.
+
+- **Status**: Successfully Installed Globally
+- **Version**: `0.1.x` (Detected as v0.0.4)
+- **Binary Location**: `C:\Users\nikil\AppData\Roaming\npm\vibekit.cmd` (Standard NPM global directory)
+
+## 🔧 Path Verification
+The global command is now recognized. You can run VibeKit from any PowerShell or Command Prompt:
+```powershell
+vibekit --version
+```
+
+> [!TIP]
+> If for any reason the command stops working after a restart, ensure that `C:\Users\nikil\AppData\Roaming\npm` is present in your **User Path** environment variables.
+
+## 🚀 Cursor (IDE) MCP Setup
+To use VibeKit's secure AI features within Cursor, follow these steps:
+
+1. Open **Cursor Settings** (Advanced).
+2. Go to **MCP Servers**.
+3. Add a new server with the following:
+   - **Type**: `command`
+   - **Command**: `vibekit mcp`
+
+---
+
+## 🛠️ Troubleshooting
+- **Cannot find vibekit**: Run `npm install -g vibekit` again or verify your PATH leads to the AppData/npm directory.
+- **Docker Errors**: VibeKit uses Docker containers for isolation. Ensure **Docker Desktop** is currently running before starting a session.
+- **MCP Not Connecting**: Ensure you have restarted Cursor after adding the server and verify that `vibekit mcp` starts correctly in your terminal.
+
+> [!IMPORTANT]
+> Your VibeKit is now active! You can now use AI agents in a secure, isolated sandbox for all your coding tasks.

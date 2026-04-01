@@ -1,0 +1,287 @@
+{
+    "users": {
+        "jashwanthreddy": {
+            "password": "g@Z6jrvTjD3QhPx",
+            "data": {
+                "wallet_created": true,
+                "wallet_address": "0xd351a0b0d404740a9b6272e9b45c627cb8dac4f8",
+                "total_balance_usd": 0.0,
+                "genx_tokens": 0.0,
+                "goals_achieved": 0,
+                "day_streak": 1,
+                "rank_position": 318,
+                "transactions": [
+                    {
+                        "id": "tx_1774978350_623",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 11:02 PM",
+                        "status": "Completed",
+                        "amount": "-25 GENX",
+                        "details": "\u2248 25 GENX",
+                        "timestamp": 1774978350.572151
+                    },
+                    {
+                        "id": "tx_1774978344_490",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 11:02 PM",
+                        "status": "Completed",
+                        "amount": "-25 GENX",
+                        "details": "\u2248 25 GENX",
+                        "timestamp": 1774978344.164569
+                    },
+                    {
+                        "id": "tx_1774978316_821",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 11:01 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978316.2077513
+                    },
+                    {
+                        "id": "tx_1774978302_310",
+                        "type": "reward",
+                        "title": "XO Duel Payout",
+                        "date": "Today, 11:01 PM",
+                        "status": "Completed",
+                        "amount": "+10 GENX",
+                        "details": "\u2248 $10.00",
+                        "timestamp": 1774978302.3367708
+                    },
+                    {
+                        "id": "tx_1774978294_724",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 11:01 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978294.0749836
+                    },
+                    {
+                        "id": "tx_1774978060_493",
+                        "type": "reward",
+                        "title": "XO Duel Payout",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "+20 GENX",
+                        "details": "\u2248 $20.00",
+                        "timestamp": 1774978060.5754185
+                    },
+                    {
+                        "id": "tx_1774978048_832",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978048.3491316
+                    },
+                    {
+                        "id": "tx_1774978048_557",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978048.2871435
+                    },
+                    {
+                        "id": "tx_1774978048_868",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978048.0389657
+                    },
+                    {
+                        "id": "tx_1774978046_512",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978046.617253
+                    },
+                    {
+                        "id": "tx_1774978044_353",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:57 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774978044.6436725
+                    },
+                    {
+                        "id": "tx_1774977572_506",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:49 PM",
+                        "status": "Completed",
+                        "amount": "-20 GENX",
+                        "details": "\u2248 20 GENX",
+                        "timestamp": 1774977572.2495477
+                    },
+                    {
+                        "id": "tx_1774977551_114",
+                        "type": "reward",
+                        "title": "XO Duel Payout",
+                        "date": "Today, 10:49 PM",
+                        "status": "Completed",
+                        "amount": "+20 GENX",
+                        "details": "\u2248 $20.00",
+                        "timestamp": 1774977551.740501
+                    },
+                    {
+                        "id": "tx_1774977543_888",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 10:49 PM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1774977543.3113098
+                    },
+                    {
+                        "id": "tx_1774977513_758",
+                        "type": "reward",
+                        "title": "Welcome Bonus",
+                        "date": "Today, 10:48 PM",
+                        "status": "Completed",
+                        "amount": "+100 GENX",
+                        "details": "\u2248 $100.00",
+                        "timestamp": 1774977513.72944
+                    }
+                ],
+                "goals": [
+                    {
+                        "id": 1,
+                        "name": "Emergency Fund",
+                        "current": 0,
+                        "target": 10000,
+                        "status": "On Track"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Vacation Fund",
+                        "current": 0,
+                        "target": 5000,
+                        "status": "On Track"
+                    }
+                ],
+                "kyc_details": {
+                    "name": "jashwanthreddy",
+                    "email": "jashwanthreddy@gmail.com",
+                    "phone": "9392797178",
+                    "aadhaar": "111111111111111"
+                }
+            }
+        },
+        "123": {
+            "password": "123",
+            "data": {
+                "wallet_created": true,
+                "wallet_address": "0x4ffbc805652f780b4b304907454f7e9e702030bc",
+                "total_balance_usd": 0.0,
+                "genx_tokens": 112.5,
+                "goals_achieved": 0,
+                "day_streak": 1,
+                "rank_position": 677,
+                "transactions": [
+                    {
+                        "id": "tx_1775015321_618",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 09:18 AM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1775015321.7166383
+                    },
+                    {
+                        "id": "tx_1775015250_648",
+                        "type": "reward",
+                        "title": "Genesis Slots Payout",
+                        "date": "Today, 09:17 AM",
+                        "status": "Completed",
+                        "amount": "+37 GENX",
+                        "details": "\u2248 $37.01",
+                        "timestamp": 1775015250.4197729
+                    },
+                    {
+                        "id": "tx_1775015249_931",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 09:17 AM",
+                        "status": "Completed",
+                        "amount": "-25 GENX",
+                        "details": "\u2248 25 GENX",
+                        "timestamp": 1775015249.1233954
+                    },
+                    {
+                        "id": "tx_1775015238_453",
+                        "type": "reward",
+                        "title": "XO Duel Payout",
+                        "date": "Today, 09:17 AM",
+                        "status": "Completed",
+                        "amount": "+20 GENX",
+                        "details": "\u2248 $19.74",
+                        "timestamp": 1775015238.630981
+                    },
+                    {
+                        "id": "tx_1775015226_981",
+                        "type": "bet",
+                        "title": "Game Bet Placed",
+                        "date": "Today, 09:17 AM",
+                        "status": "Completed",
+                        "amount": "-10 GENX",
+                        "details": "\u2248 10 GENX",
+                        "timestamp": 1775015226.3829052
+                    },
+                    {
+                        "id": "tx_1775015130_882",
+                        "type": "reward",
+                        "title": "Welcome Bonus",
+                        "date": "Today, 09:15 AM",
+                        "status": "Completed",
+                        "amount": "+100 GENX",
+                        "details": "\u2248 $98.68",
+                        "timestamp": 1775015130.5322754
+                    }
+                ],
+                "goals": [
+                    {
+                        "id": 1,
+                        "name": "Emergency Fund",
+                        "current": 0,
+                        "target": 10000,
+                        "status": "On Track"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Vacation Fund",
+                        "current": 0,
+                        "target": 5000,
+                        "status": "On Track"
+                    }
+                ],
+                "kyc_details": {
+                    "name": "jashwanthreddy",
+                    "email": "jashwanthreddy@gmail.com",
+                    "phone": "9392797178",
+                    "aadhaar": "111111111111111"
+                }
+            }
+        }
+    },
+    "pending_deposits": {}
+}
